@@ -3,3 +3,22 @@ dist/
 types/
 *.tsbuildinfo
 .DS_Store
+
+# logs y cachés
+*.log
+.cache/
+.eslintcache
+
+# variables de entorno
+.env
+.env.*
+
+# editores
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# paquetes generados
+*.tgz
