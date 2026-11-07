@@ -1,0 +1,63 @@
+{
+  "name": "vext",
+  "version": "1.0.0",
+  "description": "Vite plugin for ExtJS SDK bundling with override support",
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs');fs.cpSync('src/boot','dist/boot',{recursive:true});fs.cpSync('src/styles/compass','dist/styles/compass',{recursive:true})\"",
+    "prepublishOnly": "bun run build",
+    "test": "bun test ../tests"
+  },
+  "main": "./dist/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "types",
+    "package.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "vite",
+    "vite-plugin",
+    "plugin",
+    "extjs",
+    "bundler",
+    "tree-shake",
+    "ext-js"
+  ],
+  "author": "Elihu Diaz Alvarez <eli@danngos.com>",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "acorn": "^8.11.0",
+    "acorn-walk": "^8.3.0",
+    "esbuild": "^0.21.5",
+    "msgpackr": "^2.1.2"
+  },
+  "bin": {
+    "vext": "./dist/cli.js"
+  },
+  "peerDependencies": {
+    "vite": "^5.0.0",
+    "sass-embedded": "^1.107.0",
+    "sass": "^1.107.0"
+  },
+  "peerDependenciesMeta": {
+    "sass-embedded": {
+      "optional": true
+    },
+    "sass": {
+      "optional": true
+    }
+  }
+}

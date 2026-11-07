@@ -1,0 +1,112 @@
+// Subconjunto de compass/css3/images: helpers de prefijos y constructores de gradientes.
+// Un gradiente es una cadena sin comillas con la sintaxis heredada de Compass 0.12 (`linear-gradient(top, a, b 50%)`).
+// `prefixed()` la reconoce y `-webkit()`, `-moz()`, `-o()`, `-pie()` le anteponen el prefijo.
+@import 'compass/support';
+
+// Comodidad heredada de Compass/Ruby-Sass: `length()` que tolera `()`.
+@function -compass-list-size($list) {
+    @return length($list);
+}
+
+// Quita de la lista los valores `false` y `null` (los parámetros opcionales no usados de `background()`).
+@function compact($args...) {
+    $result: ();
+    @each $arg in $args {
+        @if $arg and $arg != null {
+            $result: append($result, $arg, comma);
+        }
+    }
+    @return $result;
+}
+
+@function -compass-is-gradient($value) {
+    @if type-of($value) != string {
+        @return false;
+    }
+    @return str-index($value, 'linear-gradient(') == 1 or str-index($value, 'radial-gradient(') == 1;
+}
+
+// ¿Alguno de los valores necesita el prefijo `$prefix`? Solo los gradientes lo necesitan.
+// -owg (gradientes originales de WebKit) y -svg no se generan: nunca devuelven true.
+@function prefixed($prefix, $values) {
+    @if $prefix == -owg or $prefix == -svg {
+        @return false;
+    }
+    @if $prefix != -webkit and $prefix != -moz and $prefix != -o and $prefix != -ms and $prefix != -pie {
+        @error '[compass] prefixed(): prefijo desconocido "#{$prefix}" (admitidos: -webkit, -moz, -o, -ms, -pie)';
+    }
+    @each $value in $values {
+        @if -compass-is-gradient($value) {
+            @return true;
+        }
+    }
+    @return false;
+}
+
+@function -compass-prefix-gradients($prefix, $values) {
+    $result: ();
+    @each $value in $values {
+        @if -compass-is-gradient($value) {
+            $result: append($result, unquote('#{$prefix}-#{$value}'), comma);
+        } @else {
+            $result: append($result, $value, comma);
+        }
+    }
+    @return $result;
+}
+
+@function -webkit($values) {
+    @return -compass-prefix-gradients(-webkit, $values);
+}
+
+@function -moz($values) {
+    @return -compass-prefix-gradients(-moz, $values);
+}
+
+@function -o($values) {
+    @return -compass-prefix-gradients(-o, $values);
+}
+
+@function -ms($values) {
+    @return -compass-prefix-gradients(-ms, $values);
+}
+
+@function -pie($values) {
+    @return -compass-prefix-gradients(-pie, $values);
+}
+
+// Lista de paradas de color: `color-stops(#fff, #eee 50%, #ddd)`. Devuelve una lista (no un arglist)
+// para que `type-of()` valga `list`, como espera `background-gradient`.
+@function color-stops($stops...) {
+    @return join((), $stops, comma);
+}
+
+@function -compass-gradient($name, $args) {
+    $parts: ();
+    @each $arg in $args {
+        @if type-of($arg) == list and list-separator($arg) == comma {
+            @each $stop in $arg {
+                $parts: append($parts, $stop, comma);
+            }
+        } @else {
+            $parts: append($parts, $arg, comma);
+        }
+    }
+    $text: '';
+    @each $part in $parts {
+        @if str-length($text) == 0 {
+            $text: '#{$part}';
+        } @else {
+            $text: '#{$text}, #{$part}';
+        }
+    }
+    @return unquote('#{$name}(#{$text})');
+}
+
+@function linear-gradient($args...) {
+    @return -compass-gradient(linear-gradient, $args);
+}
+
+@function radial-gradient($args...) {
+    @return -compass-gradient(radial-gradient, $args);
+}

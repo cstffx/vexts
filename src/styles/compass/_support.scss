@@ -1,0 +1,16 @@
+// Banderas de compatibilidad de navegadores de Compass 1.0 (compass/support), con sus valores por defecto.
+// `!default`: el tema o la app pueden fijarlas antes o después sin que este fichero las pise.
+$support-for-original-webkit-gradients: true !default;
+$experimental-support-for-svg: false !default;
+$experimental-support-for-webkit: true !default;
+$experimental-support-for-mozilla: true !default;
+$experimental-support-for-opera: true !default;
+$experimental-support-for-microsoft: true !default;
+$experimental-support-for-khtml: false !default;
+$experimental-support-for-pie: false !default;
+
+// Desviación deliberada respecto a Compass (que los pone a true): el toolkit modern no soporta IE <= 8,
+// así que no se emiten `filter: progid:…` para opacity.
+$legacy-support-for-ie6: false !default;
+$legacy-support-for-ie7: false !default;
+$legacy-support-for-ie8: false !default;

@@ -1,0 +1,123 @@
+// Subconjunto de compass/css3: los mixins que usan el SDK de Ext JS 7 y las apps (border-radius, box-shadow,
+// text-shadow, opacity, user-select). Los prefijos siguen las banderas de compass/support.
+@import 'compass/support';
+@import 'compass/css3/images';
+
+// Emite `-webkit-`, `-moz-`, `-o-`, `-ms-`, `-khtml-` (si el navegador está activado en las banderas y el mixin
+// lo pide) y por último la propiedad oficial.
+@mixin experimental($property, $value, $moz: true, $webkit: true, $o: true, $ms: true, $khtml: true, $official: true) {
+    @if $webkit and $experimental-support-for-webkit {
+        -webkit-#{$property}: $value;
+    }
+    @if $moz and $experimental-support-for-mozilla {
+        -moz-#{$property}: $value;
+    }
+    @if $o and $experimental-support-for-opera {
+        -o-#{$property}: $value;
+    }
+    @if $ms and $experimental-support-for-microsoft {
+        -ms-#{$property}: $value;
+    }
+    @if $khtml and $experimental-support-for-khtml {
+        -khtml-#{$property}: $value;
+    }
+    @if $official {
+        #{$property}: $value;
+    }
+}
+
+@function -compass-radius($radius, $vertical-radius: false) {
+    @if $vertical-radius {
+        @return unquote('#{$radius} / #{$vertical-radius}');
+    }
+    @return $radius;
+}
+
+@mixin border-radius($radius: 5px, $vertical-radius: false) {
+    @include experimental(border-radius, -compass-radius($radius, $vertical-radius), $o: false, $ms: false);
+}
+
+@mixin border-top-left-radius($radius: 5px, $vertical-radius: false) {
+    @if $experimental-support-for-mozilla {
+        -moz-border-radius-topleft: -compass-radius($radius, $vertical-radius);
+    }
+    @if $experimental-support-for-webkit {
+        -webkit-border-top-left-radius: -compass-radius($radius, $vertical-radius);
+    }
+    border-top-left-radius: -compass-radius($radius, $vertical-radius);
+}
+
+@mixin border-top-right-radius($radius: 5px, $vertical-radius: false) {
+    @if $experimental-support-for-mozilla {
+        -moz-border-radius-topright: -compass-radius($radius, $vertical-radius);
+    }
+    @if $experimental-support-for-webkit {
+        -webkit-border-top-right-radius: -compass-radius($radius, $vertical-radius);
+    }
+    border-top-right-radius: -compass-radius($radius, $vertical-radius);
+}
+
+@mixin border-bottom-left-radius($radius: 5px, $vertical-radius: false) {
+    @if $experimental-support-for-mozilla {
+        -moz-border-radius-bottomleft: -compass-radius($radius, $vertical-radius);
+    }
+    @if $experimental-support-for-webkit {
+        -webkit-border-bottom-left-radius: -compass-radius($radius, $vertical-radius);
+    }
+    border-bottom-left-radius: -compass-radius($radius, $vertical-radius);
+}
+
+@mixin border-bottom-right-radius($radius: 5px, $vertical-radius: false) {
+    @if $experimental-support-for-mozilla {
+        -moz-border-radius-bottomright: -compass-radius($radius, $vertical-radius);
+    }
+    @if $experimental-support-for-webkit {
+        -webkit-border-bottom-right-radius: -compass-radius($radius, $vertical-radius);
+    }
+    border-bottom-right-radius: -compass-radius($radius, $vertical-radius);
+}
+
+@mixin border-top-radius($radius: 5px) {
+    @include border-top-left-radius($radius);
+    @include border-top-right-radius($radius);
+}
+
+@mixin border-bottom-radius($radius: 5px) {
+    @include border-bottom-left-radius($radius);
+    @include border-bottom-right-radius($radius);
+}
+
+@mixin border-left-radius($radius: 5px) {
+    @include border-top-left-radius($radius);
+    @include border-bottom-left-radius($radius);
+}
+
+@mixin border-right-radius($radius: 5px) {
+    @include border-top-right-radius($radius);
+    @include border-bottom-right-radius($radius);
+}
+
+@mixin box-shadow($shadow...) {
+    @if length($shadow) == 0 {
+        @error '[compass] box-shadow(): falta el valor de la sombra';
+    }
+    @include experimental(box-shadow, join((), $shadow, comma), $o: false, $ms: false, $khtml: false);
+}
+
+@mixin text-shadow($shadow...) {
+    @if length($shadow) == 0 {
+        @error '[compass] text-shadow(): falta el valor de la sombra';
+    }
+    text-shadow: join((), $shadow, comma);
+}
+
+@mixin opacity($opacity) {
+    opacity: $opacity;
+    @if $legacy-support-for-ie6 or $legacy-support-for-ie7 or $legacy-support-for-ie8 {
+        filter: unquote('progid:DXImageTransform.Microsoft.Alpha(Opacity=#{round($opacity * 100)})');
+    }
+}
+
+@mixin user-select($select) {
+    @include experimental(user-select, $select, $o: false);
+}
