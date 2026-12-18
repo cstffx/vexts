@@ -58,7 +58,57 @@ export function templateVars(a: InitAnswers): Record<string, string> {
     };
 }
 
+/** Versiones de las dependencias que `init` añade a `package.json` (las ya declaradas por el usuario no se tocan). */
+export const DEPENDENCIES: Record<string, string> = {
+    '@sencha/ext-core': '7.0.0',
+    '@sencha/ext-modern': '7.0.0',
+    '@sencha/ext-modern-theme-neptune': '7.0.0',
+    '@sencha/ext-modern-treegrid': '7.0.0',
+};
+/** Versión de vext que se declara en el proyecto: la de este mismo paquete (`../package.json` desde `src/` y desde `dist/`). */
+function ownVersionRange(): string {
+    try {
+        const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+        return `^${pkg.version}`;
+    } catch {
+        return '^1.0.0';
+    }
+}
+export const DEV_DEPENDENCIES: Record<string, string> = {
+    vite: '^5.0.0',
+    'sass-embedded': '^1.107.1',
+};
+
 const TEMPLATES: Record<string, string> = {
+    'index.html': `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>\${APP_NAME}</title>
+    <style>html, body { margin: 0; height: 100%; }</style>
+</head>
+<body>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+`,
+    'vite.config.js': `import {defineConfig} from 'vite';
+import vext from 'vext';
+
+export default defineConfig({
+    plugins: [vext()],
+
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {'extjs-bundle': ['virtual:extjs']},
+            },
+        },
+        chunkSizeWarningLimit: 3000,
+    },
+});
+`,
     'src/app/Application.js': `Ext.define('\${NAMESPACE_CAPS}.Application', {
     extend: 'Ext.app.Application',
 
@@ -172,9 +222,12 @@ function updatePackageJson(root: string, a: InitAnswers): void {
     const file = path.join(root, 'package.json');
     const pkg = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
     pkg.name = a.namespace;
+    pkg.type ??= 'module';
     pkg.version = a.version;
     if (a.description) pkg.description = a.description;
     if (a.author) pkg.author = a.author;
+    pkg.dependencies = { ...DEPENDENCIES, ...pkg.dependencies };
+    pkg.devDependencies = { vext: ownVersionRange(), ...DEV_DEPENDENCIES, ...pkg.devDependencies };
     pkg.scripts = { ...pkg.scripts, dev: `vite --port ${a.port}`, build: 'vite build', preview: 'vite preview' };
     fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
 }
@@ -238,7 +291,7 @@ export async function main(root = process.cwd()): Promise<void> {
         for (const f of result.created) console.log(`  + ${f}`);
         for (const f of result.backedUp) console.log(`  ↺ ${f}.bak`);
         console.log('\nListo. Ejecuta `bun install && bun run dev`.');
-        console.log('Para compilar los estilos (sass/): `bun add -d sass-embedded` y `styles: true` en las opciones de extjsPlugin().');
+        console.log('Los estilos (sass/) se compilan solos: el tema neptune y sass-embedded ya están en package.json.');
     } finally {
         rl.close();
     }
